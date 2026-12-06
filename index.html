@@ -2890,7 +2890,7 @@
         }
         addLayers(overlays.srgData, overlays.srgMeasurements, overlays.srg, overlays.osm, overlays.google, overlays.improvements, overlays.improvements2026);
         registerTrailheadLabelImages(overlays.srwt, "srwt");
-        map.addSource("srwt", { type: "geojson", data: overlays.srwt });
+        map.addSource("srwt", { type: "geojson", data: overlays.srwt, attribution: 'River geometry © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · Access points: SRG' });
         map.addLayer({
           id: "srwt-route", type: "line", source: "srwt",
           filter: ["==", ["geometry-type"], "LineString"],
@@ -2938,6 +2938,12 @@
         if (overlays) setCount("count-srg-trailheads", countFeatures(river ? overlays.srwt : overlays.srg, (f) => f.properties.layer === "trailhead"));
       }
 
+      function selectDeparturePoint() {
+        const fraction = travelDirection === 1 ? 0 : 1;
+        setScrubberMiles(fraction * scrubRoute.totalMiles);
+        updateLocationHash(fraction);
+      }
+
       function wireTrackSelector() {
         const selector = document.getElementById("track-selector");
         selector.disabled = false;
@@ -2949,7 +2955,9 @@
           navVelocity = 0;
           reverse.textContent = travelDirection === 1 ? "↑ Upriver" : "↓ Downriver";
           reverse.setAttribute("aria-label", travelDirection === 1 ? "Traveling upriver. Reverse to downriver." : "Traveling downriver. Reverse to upriver.");
-          if (navMode) {
+          if (!scrubPlaybackHasStarted) {
+            selectDeparturePoint();
+          } else if (navMode) {
             renderNavNext(navMiles);
             requestNavFrame();
           }
@@ -2969,8 +2977,7 @@
           buildScrubberStops(overlays.srg);
           buildNavStops(activeTrack === "srwt" ? overlays.srwt : overlays.srg);
           syncRiverVisibility();
-          updateLocationHash(0);
-          updateTrailScrubber(0, true);
+          selectDeparturePoint();
         });
         map.on("click", ["srwt-access", "srwt-labels"], (event) => {
           const feature = event.features[0];

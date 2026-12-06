@@ -298,3 +298,25 @@ subject to their respective source terms:
 
 Apply CC0 to newly created data only when you own or otherwise have authority
 to waive all applicable rights in that data.
+
+## River guide geometry
+
+`data/srwt.geojson` combines SRG access points with a derived OSM river guide.
+The original SRG extract and OSM source snapshots are in `data/srwt/`.
+The OSM river network comes from
+[relation 4264719](https://www.openstreetmap.org/relation/4264719).
+OSM geometry is attributed to OpenStreetMap contributors under ODbL 1.0.
+
+Rebuild with `python tools/build_srwt_route.py` after installing `shapely`,
+`pyproj`, and `networkx`. The builder follows the connected river network,
+routes mapped island crossings through water with a preference for bank
+clearance, and rounds corners only within mapped water and five metres of
+the local input. It samples the result at intervals of at most 20 metres.
+Access point coordinates remain from SRG.
+
+Water polygons cover only part of the route. Island avoidance is checked
+against those downloaded polygons. This is an exploration guide, with
+paddling conditions and portage carry paths still requiring local verification.
+Source snapshots were retrieved on 2026-11-23 from the OSM API. Water polygons
+were discovered by sampling the guide every four kilometres and retrieving
+the full river-water multipolygon relations found in nearby map extracts.
